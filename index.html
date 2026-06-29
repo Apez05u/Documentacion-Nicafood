@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentación Base de Datos - NicaFood ERP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primario: #2563eb;
+            --color-secundario: #1e40af;
+            --color-exito: #10b981;
+            --color-advertencia: #f59e0b;
+            --color-peligro: #ef4444;
+            --color-info: #3b82f6;
+            --color-oscuro: #1e293b;
+            --color-gris: #64748b;
+            --color-claro: #f1f5f9;
+            --color-blanco: #ffffff;
+            --sombra: 0 4px 6px rgba(0,0,0,0.1);
+            --sombra-lg: 0 10px 25px rgba(0,0,0,0.15);
+            --transicion: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--color-claro);
+            color: var(--color-oscuro);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .main-header {
+            background: linear-gradient(135deg, var(--color-primario), var(--color-secundario));
+            color: var(--color-blanco);
+            padding: 3rem 0;
+            text-align: center;
+            box-shadow: var(--sombra-lg);
+        }
+
+        .main-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-nav {
+            background: var(--color-blanco);
+            box-shadow: var(--sombra);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .main-nav ul {
+            display: flex;
+            list-style: none;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .main-nav a {
+            display: block;
+            padding: 1.2rem 2rem;
+            color: var(--color-oscuro);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transicion);
+            border-bottom: 3px solid transparent;
+        }
+
+        .main-nav a:hover,
+        .main-nav a.active {
+            color: var(--color-primario);
+            border-bottom-color: var(--color-primario);
+            background: var(--color-claro);
+        }
+
+        .main-content {
+            padding: 3rem 0;
+            min-height: calc(100vh - 300px);
+        }
+
+        .image-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .image-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            margin-bottom: 3rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--color-primario);
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            color: var(--color-oscuro);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--color-gris);
+            font-size: 1.1rem;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .item-card {
+            background: var(--color-blanco);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--sombra);
+            transition: var(--transicion);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--sombra-lg);
+        }
+
+        .item-header {
+            background: var(--color-oscuro);
+            color: var(--color-blanco);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .item-header h3 {
+            font-size: 1rem;
+            flex: 1;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success { background: var(--color-exito); color: white; }
+        .badge-warning { background: var(--color-advertencia); color: white; }
+        .badge-danger { background: var(--color-peligro); color: white; }
+        .badge-info { background: var(--color-info); color: white; }
+        .badge-new { background: var(--color-peligro); color: white; }
+
+        .image-wrapper {
+            width: 100%;
+            height: 280px;
+            background: var(--color-claro);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: grab;
+            position: relative;
+        }
+
+        .image-wrapper:active {
+            cursor: grabbing;
+        }
+
+        .db-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.2s ease;
+            transform-origin: center center;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .zoom-controls {
+            display: flex;
+            justify-content: center;
+            gap: 0.3rem;
+            padding: 0.6rem;
+            background: var(--color-blanco);
+            border-bottom: 1px solid #e0e0e0;
+            flex-wrap: wrap;
+        }
+
+        .zoom-btn {
+            background: var(--color-claro);
+            border: 1px solid #ddd;
+            padding: 0.4rem 0.7rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transicion);
+            font-size: 0.8rem;
+            color: var(--color-oscuro);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .zoom-btn:hover {
+            background: var(--color-primario);
+            color: var(--color-blanco);
+            border-color: var(--color-primario);
+        }
+
+        .btn-fullscreen {
+            background: var(--color-primario);
+            color: var(--color-blanco);
+            border-color: var(--color-primario);
+        }
+
+        .btn-fullscreen:hover {
+            background: var(--color-secundario);
+        }
+
+        .item-info {
+            padding: 1.2rem;
+            background: var(--color-blanco);
+            flex: 1;
+        }
+
+        .item-info .funcion {
+            margin-bottom: 0.8rem;
+            color: var(--color-oscuro);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .item-info .funcion strong {
+            color: var(--color-primario);
+        }
+
+        .item-info .parametros {
+            color: var(--color-gris);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .item-info .parametros strong {
+            color: var(--color-secundario);
+        }
+
+        .alert-card.critical { border-left: 5px solid var(--color-peligro); }
+        .alert-card.high { border-left: 5px solid var(--color-advertencia); }
+        .alert-card.medium { border-left: 5px solid var(--color-info); }
+        .alert-card.low { border-left: 5px solid var(--color-exito); }
+
+        .single-image-container {
+            background: var(--color-blanco);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--sombra);
+        }
+
+        .single-image-container .image-wrapper {
+            height: 600px;
+            margin-bottom: 1rem;
+        }
+
+        .single-image-container .zoom-controls {
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .single-image-container .zoom-btn {
+            padding: 0.7rem 1.2rem;
+            font-size: 0.95rem;
+        }
+
+        .image-info {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--color-claro);
+            border-radius: 8px;
+            border-left: 4px solid var(--color-primario);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            flex-direction: column;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-toolbar {
+            background: rgba(30, 41, 59, 0.95);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .toolbar-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transicion);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toolbar-btn:hover {
+            background: var(--color-primario);
+            border-color: var(--color-primario);
+        }
+
+        .btn-close-modal {
+            background: var(--color-peligro);
+            border-color: var(--color-peligro);
+        }
+
+        .btn-close-modal:hover {
+            background: #dc2626;
+        }
+
+        .modal-body {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            padding: 2rem;
+            cursor: grab;
+        }
+
+        .modal-body:active {
+            cursor: grabbing;
+        }
+
+        #modalImage {
+            max-width: none;
+            max-height: none;
+            transition: transform 0.2s ease;
+            transform-origin: center center;
+            user-select: none;
+            -webkit-user-drag: none;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        .modal-zoom-info {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 41, 59, 0.9);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .main-footer {
+            background: var(--color-oscuro);
+            color: var(--color-blanco);
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 1200px) {
+            .items-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .main-nav ul {
+                flex-direction: column;
+            }
+            
+            .main-nav a {
+                text-align: center;
+                border-bottom: 1px solid var(--color-claro);
+            }
+            
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .image-wrapper {
+                height: 250px;
+            }
+            
+            .single-image-container .image-wrapper {
+                height: 400px;
+            }
+            
+            .modal-toolbar {
+                padding: 0.7rem 1rem;
+                gap: 0.5rem;
+            }
+            
+            .toolbar-btn {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--color-claro);
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-gris);
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-primario);
+        }
+
+        @keyframes zoomPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .zoom-animation {
+            animation: zoomPulse 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <h1>📊 Documentación Base de Datos</h1>
+            <p class="subtitle">NicaFood ERP v6.3 - Sistema de Gestión Integral</p>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container">
+            <ul>
+                <li><a href="#diagrama">Diagrama Relacional</a></li>
+                <li><a href="#procedimientos" class="active">Procedimientos (7)</a></li>
+                <li><a href="#triggers">Triggers (7)</a></li>
+                <li><a href="#alertas">Alertas (7)</a></li>
+                <li><a href="#trabajos">Trabajos (7)</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Sección Diagrama Relacional -->
+            <section id="diagrama" class="image-section">
+                <div class="section-header">
+                    <h2>🗂️ Diagrama Relacional</h2>
+                    <p>Modelo entidad-relación completo del sistema NicaFood ERP (+75 tablas)</p>
+                </div>
+                <div class="single-image-container">
+                    <div class="image-wrapper">
+                        <img src="img/diagrama_relacional.png" alt="Diagrama Relacional" class="db-image">
+                    </div>
+                    <div class="zoom-controls">
+                        <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen" title="Acercar"><i class="fas fa-search-plus"></i> Acercar</button>
+                        <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen" title="Alejar"><i class="fas fa-search-minus"></i> Alejar</button>
+                        <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom al 100%" title="Restablecer"><i class="fas fa-redo"></i> 100%</button>
+                        <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Abrir en pantalla completa" title="Pantalla completa"><i class="fas fa-expand"></i> Pantalla Completa</button>
+                    </div>
+                    <div class="image-info">
+                        <p><strong>Descripción:</strong> Diagrama que muestra las +75 tablas del sistema ERP, sus relaciones y claves primarias/foráneas</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Procedimientos Almacenados -->
+            <section id="procedimientos" class="image-section active">
+                <div class="section-header">
+                    <h2>⚙️ Procedimientos Almacenados</h2>
+                    <p>7 Procedimientos para operaciones del sistema NicaFood ERP</p>
+                </div>
+                
+                <div class="items-grid">
+                    <!-- Procedimiento 1 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>1. sp_RegistrarPedido</h3>
+                            <span class="badge badge-success">CREADO</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/procedimiento1.png" alt="sp_RegistrarPedido" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Registra pedidos completos con múltiples productos usando JSON en Pedido_Cabecera y Pedido_Detalle</p>
+                            <p class="parametros"><strong>Parámetros:</strong> id_empleado, id_mesa, id_unidad, tipo, productos (JSON)</p>
+                        </div>
+                    </div>
+
+                    <!-- Procedimiento 2 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>2. sp_ActualizarInventario</h3>
+                            <span class="badge badge-warning">ACTUALIZADO</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/procedimiento2.png" alt="sp_ActualizarInventario" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Controla entradas/salidas en Movimiento_Bodega con validación de stock y actualización de lotes</p>
+                            <p class="parametros"><strong>Parámetros:</strong> id_insumo, id_bodega, id_lote, tipo_movimiento, cantidad, costo_unitario, usuario_id</p>
+                        </div>
+                    </div>
+
+                    <!-- Procedimiento 3 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>3. sp_ConsultarStockBodega</h3>
+                            <span class="badge badge-info">CONSULTA</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/procedimiento3.png" alt="sp_ConsultarStockBodega" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Muestra stock actual por bodega con estado (Disponible/Bajo/Agotado) y valor de inventario</p>
+                            <p class="parametros"><strong>Parámetros:</strong> id_bodega, id_categoria (opcionales)</p>
+                        </div>
+                    </div>
+
+                    <!-- Procedimiento 4 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>4. sp_RegistrarPedidoCompleto</h3>
+                            <span class="badge badge-success">FACTURACIÓN</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/procedimiento4.png" alt="sp_RegistrarPedidoCompleto" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Registra pedidos completos con múltiples productos usando JSON en Pedido_Cabecera y Pedido_Detalle, validando empleado, unidad, mesa y productos activos.</p>
+                            <p class="parametros"><strong>Parámetros:</strong> id_pedido, id_cliente, id_empleado, id_metodo_pago, id_cupon, id_tarjeta</p>
+                        </div>
+                    </div>
+
+                    <!-- Procedimiento 5 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>5. sp_ReporteVentasPeriodo</h3>
+                            <span class="badge badge-info">CONSULTA</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/procedimiento5.png" alt="sp_ReporteVentasPeriodo" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Genera reporte de ventas por período con top productos y métodos de pago más usados</p>
+                            <p class="parametros"><strong>Parámetros:</strong> fecha_inicio, fecha_fin, id_unidad (opcional)</p>
+                        </div>
+                    </div>
+
+                    <!-- Procedimiento 6 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>6. sp_GestionarReserva</h3>
+                            <span class="badge badge-warning">ACTUALIZADO</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/procedimiento6.png" alt="sp_GestionarReserva" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> CRUD de reservas con validación de solapamiento de horarios y capacidad de mesas</p>
+                            <p class="parametros"><strong>Parámetros:</strong> operacion (Crear/Consultar/Modificar/Cancelar/Completar/No_Show)</p>
+                        </div>
+                    </div>
+
+                    <!-- Procedimiento 7 -->
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>7. sp_ControlAsistencia</h3>
+                            <span class="badge badge-new">NUEVO</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/procedimiento7.png" alt="sp_ControlAsistencia" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Registra entrada/salida de empleados en tabla Asistencia con detección de tardanzas</p>
+                            <p class="parametros"><strong>Parámetros:</strong> id_empleado, operacion (Entrada/Salida/Consultar/Reporte), fecha</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Triggers -->
+            <section id="triggers" class="image-section">
+                <div class="section-header">
+                    <h2>🔔 Triggers de la Base de Datos</h2>
+                    <p>7 Disparadores para automatización e integridad</p>
+                </div>
+                
+                <div class="items-grid">
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>1. trg_ValidarStockPedido</h3>
+                            <span class="badge badge-warning">BEFORE INSERT</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/trigger1.png" alt="trg_ValidarStockPedido" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Valida stock suficiente en Movimiento_Bodega antes de insertar en Pedido_Detalle</p>
+                            <p class="parametros"><strong>Tabla:</strong> Pedido_Detalle</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>2. trg_AuditoriaPersona</h3>
+                            <span class="badge badge-info">AFTER UPDATE</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/trigger2.png" alt="trg_AuditoriaPersona" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Registra cambios en datos de personas en Bitacora_Log con datos anteriores y nuevos</p>
+                            <p class="parametros"><strong>Tabla:</strong> Persona</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>3. trg_ActualizarStockMovimiento</h3>
+                            <span class="badge badge-success">AFTER INSERT</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/trigger3.png" alt="trg_ActualizarStockMovimiento" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Actualiza cantidad_actual del Lote después de cada movimiento de bodega</p>
+                            <p class="parametros"><strong>Tabla:</strong> Movimiento_Bodega</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>4. trg_ValidarPrecioProducto</h3>
+                            <span class="badge badge-warning">BEFORE INSERT</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/trigger4.png" alt="trg_ValidarPrecioProducto" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Valida que precio_venta > 0 y registra cambio en Historial_Precio</p>
+                            <p class="parametros"><strong>Tabla:</strong> Producto</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>5. trg_LogEliminacionFactura</h3>
+                            <span class="badge badge-danger">BEFORE DELETE</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/trigger5.png" alt="trg_LogEliminacionFactura" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Registra en Bitacora_Log antes de eliminar una factura (soft delete)</p>
+                            <p class="parametros"><strong>Tabla:</strong> Factura_Cabecera</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>6. trg_CalcularTotalFactura</h3>
+                            <span class="badge badge-info">AFTER INSERT</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/trigger6.png" alt="trg_CalcularTotalFactura" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Recalcula total_neto, total_impuesto y total_pagar en Factura_Cabecera</p>
+                            <p class="parametros"><strong>Tabla:</strong> Factura_Detalle</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>7. trg_ValidarFechaReserva</h3>
+                            <span class="badge badge-warning">BEFORE INSERT</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/trigger7.png" alt="trg_ValidarFechaReserva" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Función:</strong> Valida que fecha_inicio sea futura y no se solape con otras reservas de la misma mesa</p>
+                            <p class="parametros"><strong>Tabla:</strong> Reserva</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Alertas -->
+            <section id="alertas" class="image-section">
+                <div class="section-header">
+                    <h2>🚨 Alertas del Sistema</h2>
+                    <p>7 Alertas configuradas para monitoreo proactivo</p>
+                </div>
+                
+                <div class="items-grid">
+                    <div class="item-card alert-card critical">
+                        <div class="item-header">
+                            <h3>1. Alerta Stock Crítico</h3>
+                            <span class="badge badge-danger">CRÍTICA</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/alerta1.png" alt="Alerta Stock Crítico" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Condición:</strong> stock_actual &lt; stock_minimo en tabla Insumo</p>
+                            <p class="parametros"><strong>Acción:</strong> Notificación al encargado de compras vía Notificacion_Sistema</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card alert-card high">
+                        <div class="item-header">
+                            <h3>2. Pedidos Pendientes</h3>
+                            <span class="badge badge-warning">ALTA</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/alerta2.png" alt="Alerta Pedidos Pendientes" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Condición:</strong> pedidos con estado 'Abierto' &gt; 30 minutos en Pedido_Cabecera</p>
+                            <p class="parametros"><strong>Acción:</strong> Alerta a cocina para preparación urgente</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card alert-card medium">
+                        <div class="item-header">
+                            <h3>3. Cliente Inactivo</h3>
+                            <span class="badge badge-info">MEDIA</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/alerta3.png" alt="Alerta Cliente Inactivo" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Condición:</strong> sin compras en Factura_Cabecera por 60 días</p>
+                            <p class="parametros"><strong>Acción:</strong> Envío de cupón de descuento promocional</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card alert-card high">
+                        <div class="item-header">
+                            <h3>4. Intentos Fallidos Login</h3>
+                            <span class="badge badge-warning">ALTA</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/alerta4.png" alt="Alerta Login Fallido" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Condición:</strong> 5 intentos fallidos en Bitacora_Log en 10 minutos</p>
+                            <p class="parametros"><strong>Acción:</strong> Bloqueo temporal de cuenta Usuario y alerta a admin</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card alert-card low">
+                        <div class="item-header">
+                            <h3>5. Meta de Ventas</h3>
+                            <span class="badge badge-success">INFORMATIVA</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/alerta5.png" alt="Alerta Meta Ventas" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Condición:</strong> ventas del mes en Factura_Cabecera &gt;= 80% de la meta</p>
+                            <p class="parametros"><strong>Acción:</strong> Notificación al equipo de ventas</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card alert-card critical">
+                        <div class="item-header">
+                            <h3>6. Error en Base de Datos</h3>
+                            <span class="badge badge-danger">CRÍTICA</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/alerta6.png" alt="Alerta Error BD" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Condición:</strong> errores en transacciones o deadlocks registrados en Bitacora_Log</p>
+                            <p class="parametros"><strong>Acción:</strong> Email automático al DBA</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card alert-card medium">
+                        <div class="item-header">
+                            <h3>7. Lote Próximo a Vencer</h3>
+                            <span class="badge badge-info">MEDIA</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/alerta7.png" alt="Alerta Lote por Vencer" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Condición:</strong> fecha_vencimiento &lt;= 7 días en tabla Lote</p>
+                            <p class="parametros"><strong>Acción:</strong> Notificar para aplicar descuento o retirar del inventario</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Trabajos -->
+            <section id="trabajos" class="image-section">
+                <div class="section-header">
+                    <h2>⏰ Trabajos Programados (Jobs)</h2>
+                    <p>7 Tareas automatizadas de mantenimiento y reportes</p>
+                </div>
+                
+                <div class="items-grid">
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>1. Backup Diario</h3>
+                            <span class="badge badge-success">🕐 2:00 AM</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/job1.png" alt="Backup Diario" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Descripción:</strong> Respaldo completo de la base de datos nicafood_erp_mj</p>
+                            <p class="parametros"><strong>Tipo:</strong> Mantenimiento | <strong>Prioridad:</strong> Alta</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>2. Limpieza de Logs</h3>
+                            <span class="badge badge-info">📅 Domingo 3:00 AM</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/job2.png" alt="Limpieza de Logs" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Descripción:</strong> Elimina registros antiguos de Bitacora_Log (&gt; 90 días)</p>
+                            <p class="parametros"><strong>Tipo:</strong> Mantenimiento | <strong>Prioridad:</strong> Media</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>3. Reporte Ventas Diarias</h3>
+                            <span class="badge badge-success">🕐 11:00 PM</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/job3.png" alt="Reporte Ventas" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Descripción:</strong> Genera y envía reporte de ventas del día desde Factura_Cabecera</p>
+                            <p class="parametros"><strong>Tipo:</strong> Reporte | <strong>Prioridad:</strong> Alta</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>4. Actualización de Estadísticas</h3>
+                            <span class="badge badge-info">📅 Lunes 1:00 AM</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/job4.png" alt="Actualización Estadísticas" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Descripción:</strong> Actualiza estadísticas de tablas para optimización de consultas</p>
+                            <p class="parametros"><strong>Tipo:</strong> Optimización | <strong>Prioridad:</strong> Media</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>5. Notificación Stock Bajo</h3>
+                            <span class="badge badge-warning">🕐 8:00 AM</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/job5.png" alt="Notificación Stock" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Descripción:</strong> Envía lista de insumos con stock bajo desde tabla Insumo</p>
+                            <p class="parametros"><strong>Tipo:</strong> Notificación | <strong>Prioridad:</strong> Alta</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>6. Archivo de Facturas Antiguas</h3>
+                            <span class="badge badge-info">📅 Día 1 - 4:00 AM</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/job6.png" alt="Archivo Facturas" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Descripción:</strong> Mueve facturas &gt; 2 años de Factura_Cabecera a tabla histórica</p>
+                            <p class="parametros"><strong>Tipo:</strong> Archivo | <strong>Prioridad:</strong> Media</p>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-header">
+                            <h3>7. Verificación de Integridad</h3>
+                            <span class="badge badge-danger">📅 Sábado 5:00 AM</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img src="img/job7.png" alt="Verificación Integridad" class="db-image">
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomImage(this, 0.2)" aria-label="Acercar imagen"><i class="fas fa-search-plus"></i></button>
+                            <button class="zoom-btn" onclick="zoomImage(this, -0.2)" aria-label="Alejar imagen"><i class="fas fa-search-minus"></i></button>
+                            <button class="zoom-btn" onclick="resetZoom(this)" aria-label="Restablecer zoom"><i class="fas fa-square"></i></button>
+                            <button class="zoom-btn btn-fullscreen" onclick="openFullscreen(this)" aria-label="Pantalla completa"><i class="fas fa-expand"></i></button>
+                        </div>
+                        <div class="item-info">
+                            <p class="funcion"><strong>Descripción:</strong> Verifica integridad referencial de las +75 tablas del sistema</p>
+                            <p class="parametros"><strong>Tipo:</strong> Mantenimiento | <strong>Prioridad:</strong> Crítica</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Modal Fullscreen -->
+    <div id="imageModal" class="modal">
+        <div class="modal-toolbar">
+            <button class="toolbar-btn" onclick="modalZoom(0.3)" aria-label="Acercar imagen en pantalla completa" title="Acercar"><i class="fas fa-search-plus"></i> Acercar</button>
+            <button class="toolbar-btn" onclick="modalZoom(-0.3)" aria-label="Alejar imagen en pantalla completa" title="Alejar"><i class="fas fa-search-minus"></i> Alejar</button>
+            <button class="toolbar-btn" onclick="modalReset()" aria-label="Restablecer zoom al 100%" title="100%"><i class="fas fa-redo"></i> 100%</button>
+            <button class="toolbar-btn" onclick="modalFit()" aria-label="Ajustar imagen al tamaño de pantalla" title="Ajustar"><i class="fas fa-compress"></i> Ajustar</button>
+            <button class="toolbar-btn" onclick="downloadImage()" aria-label="Descargar imagen actual" title="Descargar"><i class="fas fa-download"></i> Descargar</button>
+            <button class="toolbar-btn btn-close-modal" onclick="closeModal()" aria-label="Cerrar vista de pantalla completa" title="Cerrar"><i class="fas fa-times"></i> Cerrar (ESC)</button>
+        </div>
+        <div class="modal-body">
+            <img id="modalImage" src="" alt="Imagen ampliada">
+        </div>
+        <div class="modal-zoom-info">
+            <span id="zoomLevel">100%</span>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; 2026 NicaFood ERP v6.3 - Documentación Base de Datos</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.main-nav a');
+            const sections = document.querySelectorAll('.image-section');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                    
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+            
+            document.querySelectorAll('.db-image').forEach(img => {
+                img.addEventListener('dblclick', function() {
+                    const card = this.closest('.item-card') || this.closest('.single-image-container');
+                    const btn = card.querySelector('.btn-fullscreen');
+                    if (btn) openFullscreen(btn);
+                });
+            });
+        });
+
+        function zoomImage(button, factor) {
+            const card = button.closest('.item-card') || button.closest('.single-image-container');
+            const img = card.querySelector('.db-image');
+            
+            let currentZoom = parseFloat(img.dataset.zoom) || 1;
+            let newZoom = currentZoom + factor;
+            
+            newZoom = Math.max(0.5, Math.min(5, newZoom));
+            
+            img.style.transform = `scale(${newZoom})`;
+            img.dataset.zoom = newZoom;
+            
+            img.classList.add('zoom-animation');
+            setTimeout(() => img.classList.remove('zoom-animation'), 300);
+        }
+
+        function resetZoom(button) {
+            const card = button.closest('.item-card') || button.closest('.single-image-container');
+            const img = card.querySelector('.db-image');
+            
+            img.style.transform = 'scale(1)';
+            img.dataset.zoom = 1;
+        }
+
+        let modalCurrentZoom = 1;
+        let modalImageSrc = '';
+        let isDragging = false;
+        let startX, startY, translateX = 0, translateY = 0;
+
+        function openFullscreen(button) {
+            const card = button.closest('.item-card') || button.closest('.single-image-container');
+            const img = card.querySelector('.db-image');
+            
+            modalImageSrc = img.src;
+            modalCurrentZoom = 1;
+            translateX = 0;
+            translateY = 0;
+            
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            const zoomInfo = document.getElementById('zoomLevel');
+            
+            modalImg.src = modalImageSrc;
+            modalImg.style.transform = 'scale(1) translate(0px, 0px)';
+            zoomInfo.textContent = '100%';
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function modalZoom(factor) {
+            modalCurrentZoom += factor;
+            modalCurrentZoom = Math.max(0.3, Math.min(10, modalCurrentZoom));
+            applyModalTransform();
+        }
+
+        function modalReset() {
+            modalCurrentZoom = 1;
+            translateX = 0;
+            translateY = 0;
+            applyModalTransform();
+        }
+
+        function modalFit() {
+            const modalImg = document.getElementById('modalImage');
+            const modalBody = document.querySelector('.modal-body');
+            
+            const imgWidth = modalImg.naturalWidth;
+            const imgHeight = modalImg.naturalHeight;
+            const containerWidth = modalBody.clientWidth - 100;
+            const containerHeight = modalBody.clientHeight - 100;
+            
+            const scaleX = containerWidth / imgWidth;
+            const scaleY = containerHeight / imgHeight;
+            modalCurrentZoom = Math.min(scaleX, scaleY, 1);
+            
+            translateX = 0;
+            translateY = 0;
+            applyModalTransform();
+        }
+
+        function applyModalTransform() {
+            const modalImg = document.getElementById('modalImage');
+            const zoomInfo = document.getElementById('zoomLevel');
+            
+            modalImg.style.transform = `scale(${modalCurrentZoom}) translate(${translateX}px, ${translateY}px)`;
+            zoomInfo.textContent = Math.round(modalCurrentZoom * 100) + '%';
+        }
+
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.href = modalImageSrc;
+            link.download = 'imagen_documentacion.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        const modalBody = document.querySelector('.modal-body');
+
+        modalBody.addEventListener('mousedown', (e) => {
+            if (modalCurrentZoom > 1) {
+                isDragging = true;
+                startX = e.clientX - translateX;
+                startY = e.clientY - translateY;
+                modalBody.style.cursor = 'grabbing';
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+            applyModalTransform();
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            modalBody.style.cursor = 'grab';
+        });
+
+        modalBody.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.2 : 0.2;
+            modalZoom(delta);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('imageModal');
+            
+            if (!modal.classList.contains('active')) return;
+            
+            switch(e.key) {
+                case 'Escape':
+                    closeModal();
+                    break;
+                case '+':
+                case '=':
+                    e.preventDefault();
+                    modalZoom(0.3);
+                    break;
+                case '-':
+                    e.preventDefault();
+                    modalZoom(-0.3);
+                    break;
+                case '0':
+                    modalReset();
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    translateY += 50;
+                    applyModalTransform();
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    translateY -= 50;
+                    applyModalTransform();
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    translateX += 50;
+                    applyModalTransform();
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    translateX -= 50;
+                    applyModalTransform();
+                    break;
+            }
+        });
+
+        document.getElementById('imageModal').addEventListener('click', (e) => {
+            if (e.target.id === 'imageModal' || e.target.classList.contains('modal-body')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
